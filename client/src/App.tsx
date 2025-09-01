@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
+import ApiSettings from "@/pages/api-settings";
 import Configuration from "@/pages/configuration";
 import Reports from "@/pages/reports";
 import Analytics from "@/pages/analytics";
@@ -14,6 +15,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/api" component={ApiSettings} />
       <Route path="/configuration" component={Configuration} />
       <Route path="/reports" component={Reports} />
       <Route path="/analytics" component={Analytics} />

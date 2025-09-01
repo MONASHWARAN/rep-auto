@@ -1,11 +1,12 @@
 import { Link, useLocation } from "wouter";
-import { BarChart3, Settings, FileText, TrendingUp, FileSearch } from "lucide-react";
+import { BarChart3, Settings, FileText, TrendingUp, FileSearch, Key } from "lucide-react";
 
 export function Sidebar() {
   const [location] = useLocation();
 
   const navItems = [
     { href: "/", label: "Dashboard", icon: BarChart3 },
+    { href: "/api", label: "API Settings", icon: Key },
     { href: "/configuration", label: "Configuration", icon: Settings },
     { href: "/reports", label: "Report Templates", icon: FileText },
     { href: "/analytics", label: "Analytics", icon: TrendingUp },

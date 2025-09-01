@@ -191,6 +191,73 @@ export class EmailService {
     `;
   }
 
+  async sendEmail(params: { 
+    sender: string; 
+    recipients: string[]; 
+    subject: string; 
+    htmlContent: string; 
+    clientId: string; 
+    clientSecret: string; 
+    tenantId: string; 
+  }): Promise<boolean> {
+    // Temporarily initialize for this test
+    await this.initialize({
+      sender: params.sender,
+      recipients: params.recipients,
+      clientId: params.clientId,
+      clientSecret: params.clientSecret,
+      tenantId: params.tenantId,
+    });
+
+    if (!this.accessToken) {
+      throw new Error('Failed to authenticate with Microsoft Graph');
+    }
+
+    const startTime = Date.now();
+
+    try {
+      const response = await axios.post(
+        `https://graph.microsoft.com/v1.0/users/${params.sender}/sendMail`,
+        {
+          message: {
+            subject: params.subject,
+            body: {
+              contentType: 'HTML',
+              content: params.htmlContent,
+            },
+            toRecipients: params.recipients.map((email: string) => ({
+              emailAddress: { address: email.trim() },
+            })),
+          },
+        },
+        {
+          headers: {
+            'Authorization': `Bearer ${this.accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 30000,
+        }
+      );
+
+      const responseTime = Date.now() - startTime;
+      
+      await storage.updateApiStatus('email', {
+        status: 'connected',
+        lastSuccessfulCall: new Date(),
+        responseTimeMs: responseTime,
+      });
+
+      return true;
+    } catch (error: any) {
+      await storage.updateApiStatus('email', {
+        status: 'error',
+        lastErrorMessage: error.message,
+      });
+
+      throw error;
+    }
+  }
+
   async sendReport(reportData: ReportData): Promise<boolean> {
     if (!this.config || !this.accessToken) {
       throw new Error('Email service not configured or authenticated');

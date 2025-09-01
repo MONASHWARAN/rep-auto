@@ -204,6 +204,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test email route
+  app.post("/api/test-email", async (req, res) => {
+    try {
+      const { sender, recipients, clientId, clientSecret, tenantId } = req.body;
+      
+      if (!sender || !recipients || !clientId || !clientSecret || !tenantId) {
+        return res.status(400).json({ message: "Missing required email configuration" });
+      }
+
+      // Create test email content
+      const testSubject = "Test Email - Report Automation System";
+      const testBody = `
+        <h2>Test Email Successful! 🎉</h2>
+        <p>This is a test email from your automated reporting system.</p>
+        <p>If you receive this email, your Outlook integration is working correctly.</p>
+        <p><strong>Configuration Details:</strong></p>
+        <ul>
+          <li>Sender: ${sender}</li>
+          <li>Test sent at: ${new Date().toISOString()}</li>
+        </ul>
+        <p>You can now proceed to set up your automated reports.</p>
+      `;
+
+      // Send test email using the email service
+      await emailService.sendEmail({
+        sender,
+        recipients: recipients.split(',').map((email: string) => email.trim()),
+        subject: testSubject,
+        htmlContent: testBody,
+        clientId,
+        clientSecret,
+        tenantId,
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Test email sent successfully",
+        timestamp: new Date()
+      });
+    } catch (error: any) {
+      res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
   // Data sync route
   app.post("/api/sync", async (req, res) => {
     try {

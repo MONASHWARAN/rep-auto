@@ -74,6 +74,21 @@ export const apiStatus = pgTable("api_status", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const reportTemplates = pgTable("report_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // 'default', 'custom', 'imported'
+  category: text("category").notNull(), // 'executive', 'technical', 'sprint', 'custom'
+  htmlTemplate: text("html_template").notNull(),
+  placeholders: json("placeholders"), // Array of placeholder variables like {{testPass}}, {{jiraBugs}}
+  isActive: boolean("is_active").default(true),
+  isDefault: boolean("is_default").default(false),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertConfigurationSchema = createInsertSchema(configurations).omit({
   id: true,
   createdAt: true,
@@ -95,6 +110,12 @@ export const insertApiStatusSchema = createInsertSchema(apiStatus).omit({
   updatedAt: true,
 });
 
+export const insertReportTemplateSchema = createInsertSchema(reportTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type Configuration = typeof configurations.$inferSelect;
 export type InsertConfiguration = z.infer<typeof insertConfigurationSchema>;
 export type Report = typeof reports.$inferSelect;
@@ -103,6 +124,8 @@ export type SystemLog = typeof systemLogs.$inferSelect;
 export type InsertSystemLog = z.infer<typeof insertSystemLogSchema>;
 export type ApiStatus = typeof apiStatus.$inferSelect;
 export type InsertApiStatus = z.infer<typeof insertApiStatusSchema>;
+export type ReportTemplate = typeof reportTemplates.$inferSelect;
+export type InsertReportTemplate = z.infer<typeof insertReportTemplateSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 

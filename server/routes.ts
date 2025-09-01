@@ -5,6 +5,7 @@ import { schedulerService } from "./services/scheduler";
 import { testRailService } from "./services/testrail";
 import { jiraService } from "./services/jira";
 import { quipService } from "./services/quip";
+import { emailService } from "./services/email";
 import { insertConfigurationSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -245,6 +246,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
+    }
+  });
+
+  // Report template routes
+  app.get("/api/report-templates", async (req, res) => {
+    try {
+      const templates = await storage.getAllReportTemplates();
+      res.json(templates);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/report-templates/category/:category", async (req, res) => {
+    try {
+      const { category } = req.params;
+      const templates = await storage.getReportTemplatesByCategory(category);
+      res.json(templates);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/report-templates", async (req, res) => {
+    try {
+      const { name, description, category, htmlTemplate, placeholders } = req.body;
+      
+      const templateData = {
+        name,
+        description,
+        type: "custom",
+        category: category || "custom",
+        htmlTemplate,
+        placeholders: placeholders || [],
+        isActive: true,
+        isDefault: false,
+        createdBy: "user",
+      };
+
+      const template = await storage.createReportTemplate(templateData);
+      res.json(template);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/report-templates/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const template = await storage.updateReportTemplate(id, updates);
+      res.json(template);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/report-templates/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteReportTemplate(id);
+      res.json({ message: "Template deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 
